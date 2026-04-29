@@ -1,5 +1,5 @@
 Map.centerObject(roi, 10);
-//Map.addLayer(roi);
+Map.addLayer(roi);
 // Load Landsat 8 data and filter by date and region of interest
 var image_oct = ee.ImageCollection('LANDSAT/LC08/C02/T1_L2')
     .filterDate('2016-10-11', '2016-11-11')
@@ -55,16 +55,10 @@ var classifier_oct = ee.Classifier.smileRandomForest(100).train({
   classProperty: label,
   inputProperties: ['SR_B1', 'SR_B2', 'SR_B3', 'SR_B4', 'SR_B5', 'SR_B6', 'SR_B7', 'NDSI', 'NDBI'] // Select relevant bands
 });
-// var smile_oct=ee.Classifier.smileCart().train(
-//   trainImage_oct, label,
-//   ['SR_B1', 'SR_B2', 'SR_B3', 'SR_B4', 'SR_B5', 'SR_B6', 'SR_B7', 'NDSI', 'NDBI'] )
 var classifiedImage_oct = image_oct.classify(classifier_oct);
-//var calssifeid_oct=image_oct.classify(smile_oct)
-// Visualization parameters for classification
 var palette = ['#ffff00', '#ffffff', '#008000', '#3a22db', '#ff0000']; // Colors for classes
 var visParams = {min: 0, max: 5, palette: palette};
 Map.addLayer(classifiedImage_oct, visParams, 'Classified Image October');
-//Map.addLayer(calssifeid_oct, visParams, 'Classified Image October(Smile)');
 Export.image.toDrive({
   image: classifiedImage_oct,
   description: 'classified_Image_Oct',
@@ -84,9 +78,8 @@ var image_sept = ee.ImageCollection('LANDSAT/LC08/C02/T1_L2')
     .median().clip(roi);  // Combine images into a single composite
 image_sept = applyScaleFactors(image_sept);
 
-// Calculate NDSI (Normalized Difference Snow Index)
-var ndsi_sept = image_sept.normalizedDifference(['SR_B3', 'SR_B6']).rename('NDSI');
 
+var ndsi_sept = image_sept.normalizedDifference(['SR_B3', 'SR_B6']).rename('NDSI');
 // Calculate NDBI (Normalized Difference Built-up Index)
 var ndbi_sept = image_sept.normalizedDifference(['SR_B6', 'SR_B5']).rename('NDBI');
 
